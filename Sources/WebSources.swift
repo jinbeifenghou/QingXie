@@ -14,7 +14,7 @@ struct WebRelease {
     var origin:URL?=nil
     var newer:Bool {WebSources.compare(version,app.version) == .orderedDescending}
     var downloadable:Bool {link != nil && plain(version)}
-    var installable:Bool {downloadable && newer && !manual && link?.pathExtension.lowercased() != "pkg"}
+    var installable:Bool {!app.system && downloadable && newer && !manual && link?.pathExtension.lowercased() != "pkg"}
     var row:Managed {
         let group=installable ? "官网更新":newer && downloadable ? "需手动安装":downloadable ? "其他可下载版本":"仅官网入口"
         let description=version.isEmpty ? app.version+" · 手动检查":newer ? app.version+" → "+version:app.version+" · 官网 "+version

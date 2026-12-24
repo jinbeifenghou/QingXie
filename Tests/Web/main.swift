@@ -33,6 +33,15 @@ precondition(WebSources.compare("2.0","2.0.0") == .orderedSame)
 precondition(WebSources.compare("1.9.5","1.10.0") == .orderedAscending)
 let page=WebSources.page(Data("<a href='/Sample-2.2.dmg'>test</a>".utf8),site:site,app:a)!
 precondition(page.manual && !page.installable && page.downloadable)
+try Package.preflight(r)
+for (version,ext) in [("1.1","zip"),("1.0","dmg"),("2.0","pkg")] {
+ let release=WebRelease(app:a,site:site,version:version,link:site.appendingPathComponent("Sample."+ext),source:"fixture")
+ precondition(release.downloadable && !release.row.update)
+}
+precondition(r.row.update && !page.row.update)
+try Package.exchange(old,new){}
+do {try Package.preflight(r);fatalError("accepted changed target")} catch {}
+try Package.exchange(old,new){}
 let path=root.appendingPathComponent("test.zip")
 try Data("bad".utf8).write(to:path)
 var test=r;test.hash=String(repeating:"0",count:64)

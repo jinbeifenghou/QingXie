@@ -127,15 +127,30 @@ enum Package {
         guard identity(a.url)==a.token,Program(a.url)?.version==a.version,NSRunningApplication.runningApplications(withBundleIdentifier:a.key).isEmpty else {throw ManagementError("应用已启动或被改动，未替换")}
         let token=identity(backup)
         try exchange(a.url,backup){
-            guard identity(a.url)==token,Program(a.url)?.key==a.key,identity(backup)==a.token else {throw ManagementError("替换后复查失败，已回退")}
+            guard identity(a.url)==token,let installed=Program(a.url),installed.key==a.key,WebSources.compare(installed.version,r.version) == .orderedSame,identity(backup)==a.token else {throw ManagementError("替换后复查失败，已回退")}
         }
         var trash:NSURL?
         do {try fm.trashItem(at:backup,resultingItemURL:&trash);return trash as URL? ?? backup}
         catch {return backup}
     }
-    static func retrieve(_ r:WebRelease,install:Bool,directory:URL=downloads,task:(Transfer?)->Void,report:@escaping TransferProgress)throws->URL {
+    static func preflight(_ r:WebRelease)throws {
+        let a=r.app
+        guard r.installable, a.url.resolvingSymlinksInPath().path==a.id,
+              let current=Program(a.url),current.token==a.token,current.key==a.key,current.version==a.version
+        else {throw ManagementError("安装位置或版本已变化，请重新检查更新")}
+        guard NSRunningApplication.runningApplications(withBundleIdentifier:a.key).isEmpty else {
+            throw ManagementError("应用仍在运行，请退出后重试")
+        }
+        guard fm.isWritableFile(atPath:a.url.deletingLastPathComponent().path) else {
+            throw ManagementError("没有安装目录写入权限，请使用厂商安装器")
+        }
+    }
+    // A silent update leaves only the installed app and its previous version.
+    // A manual download returns the saved file for Reveal in Finder.
+    static func retrieve(_ r:WebRelease,install:Bool,directory:URL=downloads,task:(Transfer?)->Void,report:@escaping TransferProgress)throws->URL? {
         guard let link=r.link,r.downloadable,(!install || r.installable) else {throw ManagementError("无匹配的可用安装包")}
-        if install && !NSRunningApplication.runningApplications(withBundleIdentifier:r.app.key).isEmpty {throw ManagementError("应用仍在运行，请退出后重试")}
+        if install {try preflight(r)}
+        let directory=install ? fm.temporaryDirectory:directory
         let ext=WebSources.format(link) ? link.pathExtension.lowercased():"zip"
         try fm.createDirectory(at:directory,withIntermediateDirectories:true)
         let temp=directory.appendingPathComponent(".download-"+UUID().uuidString)
@@ -160,14 +175,15 @@ enum Package {
             try fm.moveItem(at:file,to:saved)
         } else {
             try withApplication(file,r){app in
-                try fm.moveItem(at:file,to:saved)
-                if install {
+                if !install {
+                    try fm.moveItem(at:file,to:saved)
+                } else {
                     report("正在替换并复查应用…",nil)
                     let previous=try replace(app,r)
                     UserDefaults.standard.set(previous.path,forKey:"backup."+r.app.id)
                 }
             }
         }
-        return saved
+        return install ? nil:saved
     }
 }

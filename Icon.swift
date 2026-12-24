@@ -67,9 +67,10 @@ func draw(_ size:Int,_ file:String) {
     for _ in 0..<3 {
         ctx.saveGState()
         shadow(10,7,0.32)
-        color(0xeafbff).setStroke();arrow.stroke()
+        color(0xe6f5ff,0.90).setStroke();arrow.stroke()
         ctx.setShadow(offset:.zero,blur:0,color:nil)
-        gradient(arrow,[0xffffff,0xeafbff],80)
+        // Frosted ice-blue surface, with a pale rim and a denser folded edge.
+        NSGradient(colors:[color(0xe6f5ff,0.98),color(0xd4ebff,0.93),color(0xb1ddff,0.89)])!.draw(in:arrow,angle:72)
         if size>32 {
             let fold=NSBezierPath()
             fold.move(to:NSPoint(x:460,y:366))
@@ -77,7 +78,21 @@ func draw(_ size:Int,_ file:String) {
             fold.line(to:NSPoint(x:478,y:510));fold.line(to:NSPoint(x:379,y:454))
             fold.line(to:NSPoint(x:414,y:393));fold.curve(to:NSPoint(x:460,y:366),controlPoint1:NSPoint(x:425,y:374),controlPoint2:NSPoint(x:440,y:366));fold.close()
             arrow.addClip()
-            gradient(fold,[0x95caff,0xf3fcff],130)
+            gradient(fold,[0x8ccbfd,0x9acef9,0xb9dcfa],130)
+            color(0xf2fcff,0.42).setStroke();fold.lineWidth=4;fold.stroke()
+            NSGradient(colors:[color(0xffffff,0.32),color(0xffffff,0)])!.draw(in:arrow,relativeCenterPosition:NSPoint(x:-0.33,y:-0.7))
+            if size>=256 {
+                // Fixed seed keeps the fine grain identical across builds.
+                var seed:UInt32=142
+                func sample()->CGFloat {
+                    seed=seed &* 1664525 &+ 1013904223
+                    return CGFloat(seed>>8)/16777216
+                }
+                for _ in 0..<10000 {
+                    (sample()>0.5 ? color(0xffffff,0.13):color(0x246eaa,0.07)).setFill()
+                    ctx.fill(CGRect(x:378+sample()*324,y:365+sample()*206,width:1.8,height:1.8))
+                }
+            }
         }
         ctx.restoreGState()
         ctx.translateBy(x:512,y:607);ctx.rotate(by:2 * .pi/3);ctx.translateBy(x:-512,y:-607)

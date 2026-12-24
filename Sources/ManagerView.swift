@@ -96,7 +96,7 @@ final class Manager:ObservableObject {
                         }){caption,fraction in
                             DispatchQueue.main.async {self.status=row.name+" · "+caption;self.progress=fraction}
                         }
-                        DispatchQueue.main.async {self.saved[row.versionID]=file}
+                        if let file {DispatchQueue.main.async {self.saved[row.versionID]=file}}
                         success+=1
                     }catch{problems.append(row.name+" · "+error.localizedDescription)}
                 }
@@ -155,6 +155,10 @@ struct ManagerView:View {
         return query.isEmpty || [row.name,row.group,row.detail,row.key,row.web?.source ?? ""].contains(where:{$0.localizedCaseInsensitiveContains(query)})
     }}
     func request(_ list:[Managed],_ only:Bool){
+        if !only && !list.isEmpty && list.allSatisfy({$0.web?.installable==true}) {
+            manager.apply(1,list,true,m)
+            return
+        }
         batch=list;downloads=only;confirm=true
     }
     var selected:[Managed]{rows.filter{manager.marked.contains($0.id)}}
@@ -224,7 +228,7 @@ struct ManagerView:View {
                     ForEach(groups,id:\.self){group in
                         let members=available.filter{$0.group==group}
                         HStack{
-                            if page==1 && scope != 2 {selectGroup(members)}
+                            if page==1 && scope != 2 && members.contains(where:{$0.update}) {selectGroup(members)}
                             Button{withAnimation(.easeInOut(duration:0.18)){if !closed.insert(group).inserted {closed.remove(group)}}}label:{
                                 HStack{Image(systemName:closed.contains(group) ? "chevron.right":"chevron.down");Text(group);Spacer();Text(String(members.count))}.contentShape(Rectangle())
                             }
@@ -239,14 +243,14 @@ struct ManagerView:View {
         }.padding(.horizontal,9)
     }
     func selectGroup(_ members:[Managed])->some View {
-        let ids=Set(members.filter{scope==1 ? $0.web?.downloadable==true:$0.update}.map(\.id)),all=ids.isSubset(of:manager.marked)
+        let ids=Set(members.filter{$0.update}.map(\.id)),all=ids.isSubset(of:manager.marked)
         return Check(on:all,mixed:!all && !manager.marked.isDisjoint(with:ids),title:"全选当前分组"){
             if all {manager.marked.subtract(ids)} else {manager.marked.formUnion(ids)}
         }.disabled(locked || ids.isEmpty)
     }
     func cell(_ row:Managed)->some View {
         HStack(spacing:8){
-            if page==1 && scope != 2 && (scope==0 || row.web?.downloadable==true) {Check(on:manager.marked.contains(row.id),title:row.name){if !manager.marked.insert(row.id).inserted {manager.marked.remove(row.id)}}.disabled(locked)}
+            if page==1 && scope != 2 && row.update {Check(on:manager.marked.contains(row.id),title:row.name){if !manager.marked.insert(row.id).inserted {manager.marked.remove(row.id)}}.disabled(locked)}
             Button{focus=row.id} label:{
                 HStack(spacing:8){
                     artwork(row,33)
@@ -282,8 +286,8 @@ struct ManagerView:View {
             OverviewMotion(page:page)
             Spacer()
             if page==1 {
-                if scope != 2 {HStack{selectGroup(available);Text(scope==1 ? "选择全部可下载的官网版本":"选择全部可见更新")}}
-                Text(scope==2 ? "选择一个项目即可恢复该版本的更新提醒。":"支持 App Store、Homebrew 和官网安装包。选择「官网软件」可单独或批量下载。").font(.caption).foregroundColor(muted).multilineTextAlignment(.center)
+                if scope != 2 {HStack{selectGroup(available);Text(scope==1 ? "选择全部可静默更新的应用":"选择全部可见更新")}}
+                Text(scope==2 ? "选择一个项目即可恢复该版本的更新提醒。":"官网软件可一键下载、校验并静默安装。请先退出目标应用。需手动安装的版本可在详情中下载。").font(.caption).foregroundColor(muted).multilineTextAlignment(.center)
             } else {
                 Text(page==2 ? "开关在下次登录时生效，不会结束当前进程。":"开关控制插件使用偏好。无开关的扩展由系统或所属应用管理。").foregroundColor(muted).multilineTextAlignment(.center)
             }
@@ -326,10 +330,11 @@ struct ManagerView:View {
                 let size=manager.sizes[row.versionID] ?? r.length
                 Text("本机 "+WebSources.cpu+"   ·   "+(size>0 ? bytes(size):manager.failedSizes.contains(row.versionID) ? "大小待下载时确认":"正在读取大小…"))
                 Text((r.hash==nil ? "":"SHA-256 · ")+"开发者签名 · 系统安全检查").foregroundColor(muted)
-                if !r.installable {Text("仅下载通过校验的安装包，不自动替换。").foregroundColor(muted)}
+                if r.installable {Text("请先退出应用。更新后旧版移至废纸篓。").foregroundColor(muted)}
+                else {Text("此版本不支持静默更新，可单独下载安装包。").foregroundColor(muted)}
                 HStack {
                     Button("仅下载"){request([row],true)}.buttonStyle(.bordered)
-                    if r.installable {Button("更新此应用"){request([row],false)}.buttonStyle(.borderedProminent)}
+                    if r.installable {Button("静默更新此应用"){request([row],false)}.buttonStyle(.borderedProminent)}
                     if let file=manager.saved[row.versionID]{Button("显示文件"){NSWorkspace.shared.activateFileViewerSelecting([file])}.foregroundColor(sky)}
                 }.disabled(locked)
             }
@@ -353,9 +358,10 @@ struct ManagerView:View {
                 if !manager.processing {
                     Button{try? fm.createDirectory(at:Package.downloads,withIntermediateDirectories:true);NSWorkspace.shared.open(Package.downloads)}label:{Image(systemName:"folder").foregroundColor(sky)}.help("打开下载目录")
                     if scope != 2 {
-                        let only=scope==1
-                        if !selected.isEmpty && selected.allSatisfy({$0.web != nil && $0.update}) {Button(only ? "更新所选":"仅下载"){request(selected,!only)}.foregroundColor(sky).disabled(locked)}
-                        Button(only ? "下载安装包":"更新"){request(selected,only)}.buttonStyle(Action(enabled:!selected.isEmpty && !locked)).disabled(selected.isEmpty || locked)
+                        let silent=scope==1 || (!selected.isEmpty && selected.allSatisfy{$0.web?.installable==true})
+                        Button(silent ? "一键静默更新":"更新"){request(selected,false)}
+                            .buttonStyle(Action(enabled:!selected.isEmpty && !locked)).disabled(selected.isEmpty || locked)
+                            .help(silent ? "自动下载、校验并替换已退出的应用，旧版移至废纸篓":"查看所选更新")
                     }
                 }
             } else {
