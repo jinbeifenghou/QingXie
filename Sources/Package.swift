@@ -51,7 +51,7 @@ final class Transfer:NSObject,URLSessionDownloadDelegate,@unchecked Sendable {
 }
 
 enum Package {
-    static let downloads=home.appendingPathComponent("Downloads/轻卸")
+    static let downloads=home.appendingPathComponent("Downloads/轻驭")
     static func digest(_ file:URL)throws->String {
         let f=try FileHandle(forReadingFrom:file);defer{try? f.close()}
         var hasher=SHA256()
@@ -118,7 +118,7 @@ enum Package {
         let a=r.app
         guard !a.system,r.installable,!a.id.hasPrefix("/System/"),a.url.resolvingSymlinksInPath().path==a.id,
               NSRunningApplication.runningApplications(withBundleIdentifier:a.key).isEmpty else {throw ManagementError("请先退出应用，或使用厂商安装器")}
-        let backupDir=a.url.deletingLastPathComponent().appendingPathComponent(".QingXie-"+UUID().uuidString)
+        let backupDir=a.url.deletingLastPathComponent().appendingPathComponent(".QingYu-"+UUID().uuidString)
         try fm.createDirectory(at:backupDir,withIntermediateDirectories:false,attributes:[.posixPermissions:0o700])
         let backup=backupDir.appendingPathComponent(a.url.lastPathComponent)
         defer {if identity(backup) != a.token {try? fm.removeItem(at:backupDir)}}
@@ -163,7 +163,7 @@ enum Package {
         task(nil)
         report("正在校验安装包与开发者签名…",nil)
         try checkFile(file,r)
-        let quarantine:[String:Any]=[kLSQuarantineAgentNameKey as String:"轻卸",kLSQuarantineTimeStampKey as String:Date(),kLSQuarantineTypeKey as String:kLSQuarantineTypeWebDownload,kLSQuarantineDataURLKey as String:link]
+        let quarantine:[String:Any]=[kLSQuarantineAgentNameKey as String:"轻驭",kLSQuarantineTimeStampKey as String:Date(),kLSQuarantineTypeKey as String:kLSQuarantineTypeWebDownload,kLSQuarantineDataURLKey as String:link]
         try (file as NSURL).setResourceValue(quarantine,forKey:.quarantinePropertiesKey)
         var saved=directory.appendingPathComponent(r.app.stem+"-"+r.version+"."+ext)
         if fm.fileExists(atPath:saved.path){saved=directory.appendingPathComponent(r.app.stem+"-"+r.version+"-"+String(UUID().uuidString.prefix(6))+"."+ext)}

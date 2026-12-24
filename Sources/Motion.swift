@@ -43,7 +43,7 @@ struct OverviewMotion:View {
             }.frame(width:344,height:270)
         }.onAppear{started=Date()}
         .onReceive(NotificationCenter.default.publisher(for:NSWindow.didChangeOcclusionStateNotification)){n in
-            if let w=n.object as? NSWindow,w.title=="轻卸" {visible=w.occlusionState.contains(.visible)}
+            if let w=n.object as? NSWindow,w.title=="轻驭" {visible=w.occlusionState.contains(.visible)}
         }
     }
 }

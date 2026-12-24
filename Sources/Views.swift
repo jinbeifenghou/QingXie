@@ -145,7 +145,7 @@ struct Panel:View {
             Spacer()
             Button{settings.toggle()} label:{VStack(spacing:7){Image(systemName:"gearshape.fill").font(.title2);Text("设置")}.foregroundColor(ink(0xc0d9ff))}
                 .popover(isPresented:$settings){Toggle("后台卸载提醒",isOn:$m.watching).toggleStyle(.switch).padding(20)}
-            Text("轻卸").font(.system(size:15,weight:.medium)).tracking(3).padding(.vertical,16)
+            Text("轻驭").font(.system(size:15,weight:.medium)).tracking(3).padding(.vertical,16)
         }.foregroundColor(.white).padding(.horizontal,7)
         .background(LinearGradient(colors:[ink(0x00248d),ink(0x002183),ink(0x154bc3),ink(0x0792bb)],startPoint:.topLeading,endPoint:.bottomTrailing))
         .clipShape(RoundedRectangle(cornerRadius:16)).overlay(RoundedRectangle(cornerRadius:16).stroke(line)).padding(.leading,7).padding(.vertical,7)
@@ -153,7 +153,7 @@ struct Panel:View {
     var catalog:some View {
         VStack(spacing:8){
             HStack{
-                Text("轻卸 · 应用卸载与清理").font(.system(size:14,weight:.semibold))
+                Text("轻驭 · 应用卸载与清理").font(.system(size:14,weight:.semibold))
                 Spacer()
                 Button{m.refresh(reset:true)} label:{Label(m.loading ? "扫描中":"重新扫描",systemImage:"arrow.clockwise").font(.system(size:11,weight:.medium)).frame(width:103,height:28).foregroundColor(.white).background(ink(0x05a86e),in:RoundedRectangle(cornerRadius:8))}.disabled(m.loading).focusable(false)
             }.padding(.horizontal,5).padding(.top,16)
@@ -388,7 +388,7 @@ struct Panel:View {
             pair("状态",a.system ? "受保护，仅供查看":NSRunningApplication.runningApplications(withBundleIdentifier:a.key).isEmpty ? "未运行":"正在运行")
             Divider()
             HStack{Text("清理建议").font(.headline);Spacer();Button("查看关联文件"){expert=true}.foregroundColor(sky)}
-            if a.system {Text("Apple 应用和轻卸自身仅供查看。").foregroundColor(muted)}
+            if a.system {Text("Apple 应用和轻驭自身仅供查看。").foregroundColor(muted)}
             else if m.entries.count<=1 {Text(m.scanning ? "正在查找关联文件…":"未发现可访问的关联文件").foregroundColor(muted)}
             else {
                 ForEach(Array(Set(m.entries.filter{$0.kind != .app}.map{$0.note})).sorted(),id:\.self){note in

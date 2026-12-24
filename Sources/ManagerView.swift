@@ -197,7 +197,7 @@ struct ManagerView:View {
                         }
                     }
                 }.frame(height:210)
-                Text(downloads ? "文件将保存到 ~/Downloads/轻卸，不会替换现有应用。":"请先保存工作并退出应用。官网版本通过校验后替换，旧版本移至废纸篓。跨大版本可能需要新授权。").fixedSize(horizontal:false,vertical:true)
+                Text(downloads ? "文件将保存到 ~/Downloads/轻驭，不会替换现有应用。":"请先保存工作并退出应用。官网版本通过校验后替换，旧版本移至废纸篓。跨大版本可能需要新授权。").fixedSize(horizontal:false,vertical:true)
                 HStack{Spacer();Button("取消"){confirm=false}.keyboardShortcut(.cancelAction)
                     Button(downloads ? "开始下载":"确认更新"){confirm=false;manager.apply(1,batch,true,m,downloadOnly:downloads)}.buttonStyle(.borderedProminent)
                 }
@@ -207,7 +207,7 @@ struct ManagerView:View {
     var sidebar:some View {
         VStack(spacing:9){
             HStack{
-                Text("轻卸 · "+sections[page]).font(.system(size:14,weight:.semibold))
+                Text("轻驭 · "+sections[page]).font(.system(size:14,weight:.semibold))
                 Spacer()
                 Button{manager.scan(page,m.apps,force:true)} label:{
                     Label(loading ? "检查中":page==1 ? "检查更新":"重新扫描",systemImage:"arrow.clockwise").foregroundColor(.white).frame(width:103,height:28).background(ink(0x05a86e),in:RoundedRectangle(cornerRadius:8))
@@ -308,7 +308,7 @@ struct ManagerView:View {
                     else {Text(row.type == .store ? "通过已登录的 App Store 账户更新。系统可能会要求管理员授权。":"通过 Homebrew 升级已安装的 Cask。部分安装包需要在终端中授权。")}
                     if row.update {Button(manager.ignored.contains(row.versionID) ? "恢复此版本提醒":"忽略此版本"){manager.skip(row);focus=nil}.foregroundColor(sky).disabled(locked)}
                 } else if page==2 {
-                    Text(row.type == .agent ? "控制当前用户的后台代理在登录时是否允许启动。代理也可能由定时器或应用按需触发。":"关闭后从登录项移除，轻卸保留原路径以便重新开启。")
+                    Text(row.type == .agent ? "控制当前用户的后台代理在登录时是否允许启动。代理也可能由定时器或应用按需触发。":"关闭后从登录项移除，轻驭保留原路径以便重新开启。")
                 } else {
                     Text("插件偏好").bold()
                     Text(row.enabled==nil ? "由系统或所属软件管理。应用包中的插件会随主程序一起更新。":"开启表示未被明确忽略。更改偏好后可能需要重新打开所属应用。小组件是否显示还取决于桌面设置。")

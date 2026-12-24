@@ -55,7 +55,7 @@ enum WebSources {
     static func format(_ u:URL)->Bool {["dmg","zip","pkg"].contains(u.pathExtension.lowercased())}
     static func fetch(_ u:URL,bulk:Bool=false)throws->Data {
         guard url(u.absoluteString) != nil else {throw ManagementError("来源地址无效")}
-        let data=try runTool("/usr/bin/curl",["-q","--fail","--silent","--show-error","--location","--proto","=https","--proto-redir","=https","--max-redirs","5","--compressed","--connect-timeout","5","--max-time",bulk ? "50":"9","--max-filesize",bulk ? "44000000":"4000000","--user-agent","QingXie-Mac/2.6","--",u.absoluteString])
+        let data=try runTool("/usr/bin/curl",["-q","--fail","--silent","--show-error","--location","--proto","=https","--proto-redir","=https","--max-redirs","5","--compressed","--connect-timeout","5","--max-time",bulk ? "50":"9","--max-filesize",bulk ? "44000000":"4000000","--user-agent","QingYu-Mac/"+(Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "dev"),"--",u.absoluteString])
         return Data(data.utf8)
     }
     static let cache=library.appendingPathComponent("Caches/local.qingxie.Uninstaller/versions-v1.json")
