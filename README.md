@@ -1,6 +1,16 @@
-# 轻卸 2.8
+<img src="Assets/QingXie.png" alt="轻卸" width="104">
 
-macOS 13 及以上，支持 Apple 芯片与 Intel。双击「轻卸.app」即可启动，也可先退出后把它拖到「应用程序」。本地临时签名，未办理 Apple 公证。
+# 轻卸 · QingXie
+
+把应用拖到废纸篓后，轻卸会提醒你检查遗留的缓存、偏好设置和应用数据。你可以查看每个文件的位置和用途，决定保留哪些内容，再将选中的项目移到废纸篓。
+
+在「更新」中可批量更新兼容的官网应用，也可以检查 App Store 和 Homebrew 更新。开始清理前，请确认聊天记录、文稿和项目数据已经备份。
+
+**[下载轻卸最新版 DMG](https://github.com/jinbeifenghou/QingXie/raw/refs/heads/downloads/QingXie.dmg)**　·　[SHA-256 校验文件](https://github.com/jinbeifenghou/QingXie/blob/downloads/SHA256SUMS.txt)
+
+macOS 13 或更高版本 · Apple 芯片与 Intel
+
+打开 DMG，将「轻卸.app」拖到「应用程序」文件夹，再从那里启动。安装包采用本地临时签名，未经 Apple 公证，macOS 可能阻止首次打开。
 
 ## 使用
 
