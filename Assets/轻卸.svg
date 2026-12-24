@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2.5 -5.5 36 36" width="1024" height="1024" fill="none"><defs><linearGradient id="ki-scbghk-loS-i66" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7498FD"></stop><stop offset="1" stop-color="#5B84FD"></stop></linearGradient><linearGradient id="ki-scbghk-upS-i66" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BDCEFE"></stop><stop offset="1" stop-color="#96B0FE"></stop></linearGradient>
+  <filter id="ki-scbghk-sh-i66" x="-22" y="-22" width="66" height="66" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="2"></feGaussianBlur><feOffset dy="2" result="o"></feOffset>
+    <feColorMatrix in="o" type="matrix" values="0 0 0 0 0.412 0 0 0 0 0.565 0 0 0 0 0.992 0 0 0 0.21 0"></feColorMatrix>
+    <feMerge><feMergeNode></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+  </filter>
+  <filter id="ki-scbghk-hi-i66" x="-22" y="-22" width="66" height="66" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="a"></feColorMatrix>
+    <feOffset in="a" dy="0.7"></feOffset><feGaussianBlur stdDeviation="0.35"></feGaussianBlur>
+    <feComposite in2="a" operator="arithmetic" k2="-1" k3="1"></feComposite>
+    <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.5 0"></feColorMatrix>
+    <feBlend in2="SourceGraphic" mode="overlay"></feBlend>
+  </filter><mask id="ki-scbghk-ol-i66-0" maskUnits="userSpaceOnUse" x="-40" y="-40" width="111" height="109"><rect x="-40" y="-40" width="111" height="109" fill="#fff"></rect><path fill="#000" fill-rule="nonzero" d="M5.2 7Q5.2 2.2 10 2.2L21 2.2Q25.8 2.2 25.8 7L25.8 18Q25.8 22.8 21 22.8L10 22.8Q5.2 22.8 5.2 18Z"></path></mask></defs>
+  <g filter="url(#ki-scbghk-sh-i66)"><g filter="url(#ki-scbghk-hi-i66)"><path d="M5.2 7Q5.2 2.2 10 2.2L21 2.2Q25.8 2.2 25.8 7L25.8 18Q25.8 22.8 21 22.8L10 22.8Q5.2 22.8 5.2 18Z" fill="url(#ki-scbghk-loS-i66)"></path></g></g>
+  <path d="M5.2 7Q5.2 2.2 10 2.2L21 2.2Q25.8 2.2 25.8 7L25.8 18Q25.8 22.8 21 22.8L10 22.8Q5.2 22.8 5.2 18Z" mask="url(#ki-scbghk-ol-i66-0)" stroke="#225BFC" fill="none" stroke-width="2"></path>
+  <path d="M7.2 6.3Q7.2 4.2 9.3 4.2L12.4 4.2Q14.5 4.2 14.5 6.3L14.5 9.4Q14.5 11.5 12.4 11.5L9.3 11.5Q7.2 11.5 7.2 9.4Z" fill="#fff"></path><path d="M7.2 15.6Q7.2 13.5 9.3 13.5L12.4 13.5Q14.5 13.5 14.5 15.6L14.5 18.7Q14.5 20.8 12.4 20.8L9.3 20.8Q7.2 20.8 7.2 18.7Z" fill="#fff"></path><path d="M16.5 15.6Q16.5 13.5 18.6 13.5L21.7 13.5Q23.8 13.5 23.8 15.6L23.8 18.7Q23.8 20.8 21.7 20.8L18.6 20.8Q16.5 20.8 16.5 18.7Z" fill="#fff"></path>
+  <g transform="translate(0 0)"><circle cx="20.15" cy="7.85" r="3.65" fill="#1B3DC7"></circle><path d="M18.35 7.85h3.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"></path></g></svg>
